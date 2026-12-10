@@ -35,6 +35,10 @@ The first two questions concern parsing. The third concerns the later combinatio
 
 ## Acceptance evidence
 
+The paraphrase suite checks all 39 windowed historical keywords in three sentence frames each. It also checks independently written phrases that distinguish the sender from the payee, the customer from the device, earlier transfers from a current-inclusive count, and strict from inclusive thresholds. The Worker test installs three wordings of one policy and verifies the decision, projected history and balance before and at the threshold. These are synthetic cases. [Paraphrase tests](../tests/unit/rule-compiler/paraphrases.test.ts), [Worker test](../tests/integration/session.test.ts)
+
+For a blind coverage check, give a teammate a rule tree and §1.7 without showing them the parser or accepted examples. Keep their first wording, record the expected tree before running the compiler, and count rejected translations separately from accepted translations that change meaning. For a mismatch, retain the original as a regression case and add a nearby rule in which changing a single detail should change the result. For example, a customer and a device can have different failed-login counts in the same 30 minutes. [Rule Language §§1.4, 1.7–1.8 and §2](../Night_Watch_Rule_Language.pdf)
+
 The fixture contains the original English at `deliveries[0].event.config.rules.rules[0]` and `deliveries[4].event.rules.rules[0..1]`. Tests read these original strings and compare the compiled trees with separately transcribed expectations. The expected interpretations come from RL §1.7 p. 8. [Practice fixture](../Night_Watch_Night_0.json) and [worked interpretations](../tests/fixtures/rules/section-1-7.ts)
 
 | Source text | Expected condition | Outcome |

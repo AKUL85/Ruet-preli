@@ -96,7 +96,7 @@ export function parseRule(id: string, text: string, budget = new ParseBudget()):
   let sentence = tokens.text.replace(/ \.$/, "");
   // Outcome-first texts can put the stop instruction before the condition.
   if (/^(?:approve|hold|decline) it /.test(sentence)) {
-    const frame = /^(.*?)( (?:, (?:and )?|and )(?:don't check any further rules|do not check any further rules|keep checking the rest)) (?:when|if) (.+)$/.exec(sentence);
+    const frame = /^(.*?)( (?:, (?:and )?|and )(?:don't check any further rules|do not check any further rules|keep checking the rest))(?: ,| \.(?: (?:do this|do that|apply this rule))?)? (?:when|if) (.+)$/.exec(sentence);
     if (frame) sentence = frame[1] + " when " + frame[3] + frame[2];
   }
   const ending = /(?: \. (?:once that matches , |then )?| , (?:and )?| and )(don't check any further rules|do not check any further rules|keep checking the rest)$/.exec(sentence);
@@ -109,7 +109,7 @@ export function parseRule(id: string, text: string, budget = new ParseBudget()):
     when = main.slice(0, split.index).replace(/^(if|when) /, "");
     outcome = main.slice(split.index + split[0].length);
   } else {
-    const split = / (?:when|if) /.exec(main);
+    const split = / (?:, )?(?:when|if) /.exec(main);
     if (!split) throw new CompilationError("Missing condition");
     when = main.slice(split.index + split[0].length);
     outcome = main.slice(0, split.index);

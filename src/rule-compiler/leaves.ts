@@ -15,10 +15,33 @@ for (const feature of features) {
   if (feature.minutes) windowTemplates.add(subject.replace(windowPattern, "in the # minutes before"));
 }
 
+// Operates on lexer tokens. Quoted strings are opaque references at this point.
+function normalizeWindow(words: string): string {
+  return words.replace(/\b(?:during|in) the (?:last|past|preceding) (\d+) minutes(?: before this (?:one|event))?\b/,
+    "in the $1 minutes before this event").replace(/\bbefore this one\b/, "before this event");
+}
+
 function resolve(subject: string): FactName | undefined {
-  const key = subject.replace(/^the /, "").replace(/before this one\b/, "before this event")
-    .replace("number of outgoing payments", "number of earlier outgoing payments")
-    .replace("from the same account", "of the same account");
+  const bare = subject.replace(/^the /, "");
+  const direct = alias.get(bare);
+  if (direct) return direct;
+  const owned = /^(.+) of (?:the|this) (customer|merchant|payee|saved payee|analyst)$/.exec(bare);
+  if (owned) {
+    const field = alias.get(owned[2] + "'s " + owned[1]);
+    if (field) return field;
+  }
+  // Normalize components, then require the entire subject to identify one published
+  // keyword. In particular, receiving transfers and sending them are different roles.
+  const key = normalizeWindow(bare)
+    .replace(/^count of /, "number of ").replace(/^number of distinct /, "number of different ")
+    .replace(/^highest amount among /, "largest amount among ").replace(/^total amount of /, "sum of amounts among ")
+    .replace(/\bmost recent\b/, "latest").replace(/\b(?:previous|prior)\b/, "earlier")
+    .replace(/^number of outgoing payments\b/, "number of earlier outgoing payments")
+    .replace(/\bfor this (payee account|account|customer|device|card)\b/, "of the same $1")
+    .replace(/\bfrom (?:the same|this) account\b/, "of the same account").replace(/\bby this customer\b/, "of the same customer")
+    .replace(/\bon this (card|device)\b/, "of the same $1").replace(/\bto this payee account\b/, "of the same payee account")
+    .replace(/ , counting the current event if it qualifies$/, " , including this event if it qualifies")
+    .replace(/\b(in the \d+ minutes before this event) (of the same (?:payee account|account|customer|device|card))(?= , including this event if it qualifies$|$)/, "$2 $1");
   const known = alias.get(key);
   if (known) return known;
   if (/^(?:(?:customer's|account's|transaction's) )?(?:risk|credit|fraud) score$/.test(key)
@@ -85,6 +108,7 @@ function numeric(fact: FactName, phrase: string): Condition | undefined {
 
 const enumeratedOut = tokenize(outgoingWords).text;
 function spokenPredicate(s: string): Condition | undefined {
+  s = normalizeWindow(s);
   if (/^(?:it's|it is|this is) a transfer to a payee (?:they have|this customer has) never paid before$/.test(s)) {
     return leaf("counterparty.is_new", "eq", true);
   }
@@ -98,8 +122,15 @@ function spokenPredicate(s: string): Condition | undefined {
   }
   const quantified = /^there (?:were|have been|was|has been) ((?:(?:at least|less than|more than|no more than) )?-?\d+(?: or more| or less)?) (.+)$/.exec(s);
   if (quantified) {
-    const fact = resolve("number of " + quantified[2]);
+    const fact = resolve("number of " + quantified[2]) ?? resolve("number of earlier " + quantified[2]);
     if (fact) return numeric(fact, quantified[1]!);
+  }
+  const had = /^(?:this|the) (customer|account|device|card) (?:had|has had) ((?:(?:at least|less than|more than|no more than) )?-?\d+(?: or more| or less)?) (.+?) (in the \d+ minutes before this event)$/.exec(s);
+  if (had) {
+    const [, key, threshold, events, window] = had;
+    const noun = events!.replace(/^(?:previous|prior|earlier) /, "");
+    const fact = resolve("number of earlier " + noun + " of the same " + key + " " + window);
+    if (fact) return numeric(fact, threshold!);
   }
   const failed = /^(?:the |this )?customer has failed to log in (.+) times? in the (\d+) minutes before this (?:one|event)$/.exec(s);
   if (failed) return numeric(resolve("number of earlier failed logins of the same customer in the " + failed[2] + " minutes before this event")!, failed[1]!);

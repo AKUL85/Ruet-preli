@@ -609,3 +609,42 @@ it("upgrades an existing night in workerd and captures its pre-upgrade INTERNAL 
     expect(migrated.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   } finally {migrated.close();}
 });
+
+it("installs reworded policies over HTTP and keeps the same failed-login threshold and history", async () => {
+  const id = "paraphrased-updates";
+  const config = start(id).config;
+  const texts = [
+    "If the number of earlier failed logins of the same customer in the 45 minutes before this event is at least 2, hold it as card testing and keep checking the rest.",
+    "Hold it as card testing and keep checking the rest. Do that if this customer has had 2 or more failed logins during the past 45 minutes.",
+    "Hold it as card testing, when the count of prior failed logins in the last 45 minutes by this customer is at least 2. Then keep checking the rest.",
+  ] as const;
+  function policy(version: number, text: string) {
+    return { ...config.rules, version: "v" + version, rules: [{ id: "review", enabled: true, priority: 1, text }] };
+  }
+  async function acknowledge(event: unknown) {
+    const response = await post(event);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ decision: "ACK", reason_codes: ["NONE"], matched_rules: [], actions: [] });
+  }
+  async function pay(seq: number, decision: "APPROVE" | "HOLD", count: number, balance: number) {
+    const response = await post(sample("BILL_PAY", id, seq));
+    const bytes = await response.text();
+    expect(response.status).toBe(200);
+    expect(JSON.parse(bytes)).toEqual({
+      decision, reason_codes: [decision === "HOLD" ? "CARD_TESTING" : "NONE"],
+      matched_rules: decision === "HOLD" ? ["review"] : [], actions: [], balance_after: balance,
+      facts: { "f.failed_logins_45m": count }, explanation: expect.stringMatching(/\S/),
+    });
+    return bytes;
+  }
+  await acknowledge({ ...start(id), config: { ...config, rules: policy(1, texts[0]) } });
+  await acknowledge({ ...sample("LOGIN", id, 2), success: false });
+  const first = await pay(3, "APPROVE", 1, 11850);
+  await acknowledge({ ...sample("RULES_UPDATE", id, 4), rules: policy(2, texts[1]) });
+  await pay(5, "APPROVE", 1, 11700);
+  await acknowledge({ ...sample("LOGIN", id, 6), success: false });
+  await pay(7, "HOLD", 2, 11550);
+  await acknowledge({ ...sample("RULES_UPDATE", id, 8), rules: policy(3, texts[2]) });
+  await pay(9, "HOLD", 2, 11400);
+  expect(await pay(3, "APPROVE", 1, 11850)).toBe(first);
+});
