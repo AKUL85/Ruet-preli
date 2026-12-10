@@ -1,0 +1,35 @@
+{
+  "name": "night-watch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.18.0 <25"
+  },
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "types": "wrangler types",
+    "typecheck": "npm run types && tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run build && npm test",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:contract": "vitest run tests/contract",
+    "test:night0": "vitest run tests/contract/night0.test.ts",
+    "test:adversarial": "vitest run tests/adversarial",
+    "test:performance": "vitest run tests/performance/load.test.ts",
+    "test:soak": "vitest run tests/performance/soak.test.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261207.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.172.1"
+  }
+}

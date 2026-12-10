@@ -1,0 +1,312 @@
+{
+  "night": "P-03",
+  "path": "main",
+  "fixtureSha256": "d6519716a420d0297d322d9793291680e7938687232bc98f3be4b12d6786ed2b",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": [
+        4,
+        3
+      ]
+    }
+  ],
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "firstFailingDispatch": null,
+  "firstFailingSeq": null,
+  "lowestFailingSeq": null,
+  "taka": {
+    "saved_reference": -22500,
+    "saved_if_answered": -22500,
+    "night_taka": null,
+    "labelEvidence": "The published reference is the all-legitimate minimum for the reference-stopped payments. Their labels are inferred from that aggregate.",
+    "referenceStoppedPrincipal": "15000",
+    "inferredKeys": [
+      "[\"S-014\",6]"
+    ],
+    "unresolvedKeys": [],
+    "fraudStopped": "0",
+    "legitimateStopped": "15000",
+    "saved": "-22500",
+    "normalized": null,
+    "matchesReference": true,
+    "matchesIfAnswered": true,
+    "matchesNormalization": null
+  },
+  "deliveries": [
+    {
+      "fixtureIndex": 0,
+      "dispatch": 1,
+      "session": "S-014",
+      "seq": 1,
+      "type": "SESSION_START",
+      "wave": "seq",
+      "block": null,
+      "startMs": 0,
+      "endMs": 1013,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 1,
+      "dispatch": 2,
+      "session": "S-014",
+      "seq": 2,
+      "type": "LOGIN",
+      "wave": "seq",
+      "block": null,
+      "startMs": 1014,
+      "endMs": 1051,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 3,
+      "dispatch": 3,
+      "session": "S-014",
+      "seq": 4,
+      "type": "SIM_SWAP",
+      "wave": "ooo",
+      "block": 0,
+      "startMs": 1051,
+      "endMs": 1134,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 2,
+      "dispatch": 4,
+      "session": "S-014",
+      "seq": 3,
+      "type": "LOGIN",
+      "wave": "ooo",
+      "block": 0,
+      "startMs": 1075,
+      "endMs": 1129,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 4,
+      "dispatch": 5,
+      "session": "S-014",
+      "seq": 5,
+      "type": "RULES_UPDATE",
+      "wave": "seq",
+      "block": null,
+      "startMs": 1134,
+      "endMs": 1161,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 5,
+      "dispatch": 6,
+      "session": "S-014",
+      "seq": 6,
+      "type": "TRANSFER",
+      "wave": "seq",
+      "block": null,
+      "startMs": 1162,
+      "endMs": 1186,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "HOLD",
+          "reason_codes": [
+            "ACCOUNT_TAKEOVER"
+          ],
+          "matched_rules": [
+            "R-ATO-03"
+          ],
+          "actions": [],
+          "balance_after": 65000,
+          "facts": {
+            "f.mins_since_sim_swap": 15,
+            "counterparty.is_new": true,
+            "f.out_count_10m": 0,
+            "f.failed_logins_45m": 2
+          },
+          "explanation": "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, counterparty.is_new=true, f.out_count_10m=0, f.failed_logins_45m=2."
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "HOLD",
+          "reason_codes": [
+            "ACCOUNT_TAKEOVER"
+          ],
+          "matched_rules": [
+            "R-ATO-03"
+          ],
+          "actions": [],
+          "balance_after": 65000,
+          "facts": {
+            "counterparty.is_new": true,
+            "f.failed_logins_45m": 2,
+            "f.mins_since_sim_swap": 15,
+            "f.out_count_10m": 0
+          },
+          "explanation": "HOLD from matched rules R-ATO-03 (ACCOUNT_TAKEOVER)."
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    },
+    {
+      "fixtureIndex": 6,
+      "dispatch": 7,
+      "session": "S-014",
+      "seq": 7,
+      "type": "SESSION_END",
+      "wave": "seq",
+      "block": null,
+      "startMs": 1187,
+      "endMs": 1205,
+      "expected": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "decision": "ACK",
+          "reason_codes": [
+            "NONE"
+          ],
+          "matched_rules": [],
+          "actions": []
+        }
+      },
+      "passed": true,
+      "firstMismatch": null,
+      "differences": []
+    }
+  ]
+}

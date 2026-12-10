@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "night-watch",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "durable_objects": {
+    "bindings": [{ "name": "SESSIONS", "class_name": "BankingSession" }]
+  },
+  "exports": {
+    "BankingSession": { "type": "durable-object", "storage": "sqlite" }
+  }
+}
